@@ -258,10 +258,10 @@ const workflowAPI = {
 
     // PATCH /api/workflows/{id}/ - Update workflow (only prompt field is writable)
     update: async (workflowId, prompt) => {
-        const response = await fetch(`${API_BASE_URL}/workflows/${workflowId}/`, {
+        const response = await fetch(`${API_BASE_URL}/workflows/`, {
             method: 'PATCH',
             headers: await getAuthHeaders(),
-            body: JSON.stringify({ prompt })
+            body: JSON.stringify({ prompt,workflowId })
         });
 
         if (!response.ok) {

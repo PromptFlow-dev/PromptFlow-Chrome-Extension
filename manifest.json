@@ -35,6 +35,12 @@
             "run_at": "document_idle"
         }
     ],
+    "web_accessible_resources": [
+        {
+            "resources": ["injection.js"],
+            "matches": ["<all_urls>"]
+        }
+    ],
     "background": {
         "service_worker": "src/background.js"
     }

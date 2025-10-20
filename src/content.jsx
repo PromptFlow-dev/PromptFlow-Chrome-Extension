@@ -1,12 +1,33 @@
-import './index.css'
-
 import { createRoot } from 'react-dom/client'
 import React, { StrictMode, useState, useEffect, useCallback } from 'react'
 import ContentPage from './content/ContentPage'
+// Note: Using inline styles in ContentPage for Shadow DOM compatibility
+// import './index.css'
 
-const root = document.createElement('div')
-root.id = '__promptflow'
-document.body.appendChild(root)
+// Simplified shadow DOM setup since we're using inline styles
+const setupShadowDOM = () => {
+  // Create Shadow DOM container
+  const hostElement = document.createElement('div')
+  hostElement.id = '__promptflow-host'
+  hostElement.style.cssText = 'all: initial; display: contents;'
+  
+  // Attach shadow root
+  const shadowRoot = hostElement.attachShadow({ mode: 'open' })
+  
+  // Create mount point
+  const root = document.createElement('div')
+  root.id = '__promptflow-root'
+  
+  shadowRoot.appendChild(root)
+  document.body.appendChild(hostElement)
+  
+  console.log('Shadow DOM setup complete (inline styles mode)')
+  
+  return { shadowRoot, root }
+}
+
+// Setup shadow DOM and render
+const { shadowRoot, root } = setupShadowDOM()
 
 const Show = () => {
   const [isVisible, setIsVisible] = useState(false)
@@ -56,7 +77,7 @@ const Show = () => {
     const script = document.createElement('script')
     script.src = chrome.runtime.getURL('injection.js')
     script.onload = () => script.remove()
-    (document.head || document.documentElement).appendChild(script)
+    ;(document.head || document.documentElement).appendChild(script)
   }, [])
 
   return isVisible ? <ContentPage /> : null

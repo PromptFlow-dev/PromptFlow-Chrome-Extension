@@ -10,20 +10,24 @@ PromptFlow is a powerful Chrome extension and web application that revolutionize
 - **AI-Powered Workflow Generation**: Create n8n workflows from natural language descriptions
 - **Browser Extension**: Seamless integration with n8n through Chrome extension
 - **Real-time Injection**: Directly inject generated workflows into your n8n instance
+- **Workflow Updates**: Intelligently updates existing workflows when on n8n workflow pages
 - **Chat-based Interface**: Maintain conversation context for iterative workflow building
+- **Clipboard Fallback**: Automatically copies workflow JSON if n8n credentials not configured
 
 ### 🔧 **Technical Features**
 - **Dual Environment Support**: Works as both web app and Chrome extension
+- **Shadow DOM Isolation**: Extension styles don't interfere with host page styling
+- **Draggable Overlay**: Move the AI assistant anywhere on your screen
 - **Responsive Design**: Optimized for both popup and full-screen experiences
 - **Authentication System**: Secure user authentication with AuthMate integration
-- **Drag & Drop UI**: Intuitive draggable overlay for n8n integration
-- **Modern UI/UX**: Glassmorphism design with smooth animations
+- **Modern UI/UX**: Beautiful gradient design with smooth animations and glassmorphism effects
 
 ### 🛡️ **Security & Performance**
 - **Token-based Authentication**: Secure JWT token management
 - **Chrome Storage Integration**: Persistent storage across browser sessions
+- **Context-aware Operations**: Detects n8n pages and adapts functionality accordingly
 - **Error Handling**: Comprehensive error handling and user feedback
-- **Type Safety**: TypeScript-ready with proper type checking
+- **Inline Styles**: Optimized for Shadow DOM with guaranteed visual rendering
 
 ## 🚀 Quick Start
 
@@ -56,10 +60,26 @@ PromptFlow is a powerful Chrome extension and web application that revolutionize
    npm run build
    ```
 
-5. **Load in Chrome**
-   - Open Chrome Extensions (`chrome://extensions/`)
-   - Enable "Developer mode"
-   - Click "Load unpacked" and select the `dist` folder
+5. **Load the extension in Chrome**
+   
+   **Step-by-step guide:**
+   
+   a. Open Chrome and navigate to `chrome://extensions/`
+   
+   b. Enable **Developer mode** by toggling the switch in the top-right corner
+   
+   c. Click the **"Load unpacked"** button in the top-left
+   
+   d. Navigate to your project directory and select the **`dist`** folder
+   
+   e. The PromptFlow extension should now appear in your extensions list
+   
+   f. **Pin the extension** to your toolbar by clicking the puzzle icon and pinning PromptFlow
+   
+   **Troubleshooting:**
+   - If you see errors, make sure you selected the `dist` folder (not the root project folder)
+   - After making code changes, rebuild with `npm run build` and click the refresh icon on the extension card
+   - Check the extension's service worker for any runtime errors
 
 ## 🏗️ Project Structure
 
@@ -84,12 +104,40 @@ promptflow/
 ### As Chrome Extension
 
 1. **Install the extension** following the installation steps above
-2. **Navigate to your n8n instance**
-3. **Click the PromptFlow extension icon**
-4. **Login** with your credentials
-5. **Activate on Canvas** to show the workflow generator overlay
-6. **Enter your prompt** (e.g., "Send email when new row added to Google Sheet")
-7. **Generate workflow** and watch it appear in your n8n canvas
+
+2. **Configure n8n credentials** (First time only)
+   - Click the PromptFlow extension icon in your Chrome toolbar
+   - Navigate to the Settings/Credentials page
+   - Add your n8n instance URL and API key
+   - Save the credentials
+
+3. **Navigate to your n8n instance** (e.g., `https://your-n8n.instance.com`)
+
+4. **Open a workflow** or create a new one in n8n
+
+5. **Activate the AI Assistant**
+   - The PromptFlow AI Assistant will appear as a draggable overlay in the top-left corner
+   - You can drag it anywhere on the screen by clicking and holding the header
+
+6. **Generate workflows**
+   - Enter your prompt (e.g., "Send email when new row is added to Google Sheet")
+   - Click "Create Workflow" or press Enter
+   - The generated workflow will automatically inject into your n8n canvas
+
+7. **Update existing workflows**
+   - When on a workflow page, PromptFlow will update the current workflow instead of creating new
+   - Perfect for iterative improvements and modifications
+
+### As Web Application
+
+1. **Start the development server**
+   ```bash
+   npm run dev
+   ```
+2. **Open browser** and navigate to `http://localhost:5173`
+3. **Login** with your credentials
+4. **Create workflows** using the dashboard interface
+5. **Copy generated JSON** and import into n8n manually
 
 ### As Web Application
 
@@ -175,14 +223,32 @@ const chats = await chatAPI.list();
 
 ## 🎯 Key Components
 
-### ContentPage
-Draggable overlay that appears on n8n pages for workflow generation.
+### ContentPage (`src/content/ContentPage.jsx`)
+- Draggable AI assistant overlay that appears on n8n pages
+- Features inline styles for Shadow DOM compatibility
+- Handles workflow generation, injection, and clipboard operations
+- Smart context detection for create vs update operations
+- Collapsible UI with smooth animations
+
+### Content Script (`src/content.jsx`)
+- Sets up Shadow DOM for style isolation
+- Manages extension visibility state
+- Injects page context script for n8n communication
+- Handles Chrome storage synchronization
+
+### Injection Script (`public/injection.js`)
+- Runs in page context to access n8n's Vuex store
+- Handles workflow injection via `store.commit` or canvas paste
+- Communicates with content script via `postMessage`
 
 ### WorkflowDashboard
-Main dashboard for managing workflows and chats in the web application.
+- Main dashboard for managing workflows and chats in the web application
+- Lists all created workflows with filtering options
+- Displays chat history and conversation context
 
 ### ProtectedRoute
-Custom authentication wrapper for securing dashboard routes.
+- Custom authentication wrapper for securing dashboard routes
+- Validates tokens and redirects unauthorized users
 
 ## 🔒 Authentication Flow
 
@@ -194,12 +260,21 @@ Custom authentication wrapper for securing dashboard routes.
 
 ## 🚧 Development Roadmap
 
+### Completed ✅
+- [x] **Shadow DOM Isolation** - Prevents CSS conflicts with host pages
+- [x] **Draggable UI** - Move assistant anywhere on screen
+- [x] **Smart Workflow Updates** - Detects and updates existing workflows
+- [x] **Clipboard Fallback** - Works without n8n credentials configured
+- [x] **Inline Styles** - Guaranteed rendering in all contexts
+
+### In Progress 🚀
 - [ ] **Advanced Workflow Templates** - Pre-built workflow templates
 - [ ] **Team Collaboration** - Share workflows with team members
 - [ ] **Workflow Analytics** - Usage statistics and performance metrics
 - [ ] **Custom Node Support** - Support for custom n8n nodes
 - [ ] **Workflow Versioning** - Version control for workflows
 - [ ] **Export/Import** - Workflow backup and sharing
+- [ ] **Multi-browser Support** - Firefox and Edge extensions
 
 ## 🤝 Contributing
 
